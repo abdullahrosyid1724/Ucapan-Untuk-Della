@@ -1,0 +1,6 @@
+{
+  "name": "Senja untuk Della",
+  "description": "Kado ulang tahun digital interaktif bergaya game 3D miniatur bernuansa senja untuk Della Fazline dari Rosyid, lengkap dengan panel editor teks, foto, musik, dan kode rahasia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

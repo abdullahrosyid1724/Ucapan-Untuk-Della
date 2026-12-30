@@ -160,32 +160,54 @@ export function drawChibiCharacter(
     drawArm(1, -2.15);
   } else if (pose === 'peace') {
     drawArm(-1, 0.25);
-    drawArm(1, -1.35);
-    // Peace fingers
+    // Raised right arm with V-sign fingers attached seamlessly to palm
+    ctx.save();
+    ctx.translate(25, -70);
+    ctx.rotate(-1.72);
+    ctx.fillStyle = isElder ? '#72825e' : isMale ? '#53403a' : outfitColor;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(-8, -4, 16, 30, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Move to exact hand center and counter-rotate so V-sign points upright
+    ctx.translate(0, 26);
+    ctx.rotate(1.72);
     ctx.fillStyle = skinColor;
     ctx.strokeStyle = outline;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.6;
+    // Index finger (up-left)
+    ctx.save();
+    ctx.translate(-3.4, -5.2);
+    ctx.rotate(-0.3);
     ctx.beginPath();
-    ctx.ellipse(47, -86, 3, 7, -0.25, 0, Math.PI * 2);
+    ctx.roundRect(-3, -10.5, 6, 13, 3);
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
+    // Middle finger (up-right)
+    ctx.save();
+    ctx.translate(3.4, -5.2);
+    ctx.rotate(0.3);
     ctx.beginPath();
-    ctx.ellipse(53, -84, 3, 7, 0.25, 0, Math.PI * 2);
+    ctx.roundRect(-3, -10.5, 6, 13, 3);
     ctx.fill();
     ctx.stroke();
-  } else if (pose === 'heart') {
-    drawArm(-1, -0.55);
-    drawArm(1, 0.55);
-    // Floating mini heart
-    ctx.fillStyle = '#e05a65';
+    ctx.restore();
+    // Palm drawn over base of fingers
+    ctx.fillStyle = skinColor;
     ctx.strokeStyle = outline;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3.2;
     ctx.beginPath();
-    ctx.moveTo(0, -45);
-    ctx.bezierCurveTo(-12, -55, -18, -72, 0, -64);
-    ctx.bezierCurveTo(18, -72, 12, -55, 0, -45);
+    ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
+  } else if (pose === 'heart') {
+    drawArm(-1, -0.5);
+    drawArm(1, 0.5);
   } else {
     drawArm(-1, 0.18 + Math.sin(walkPhase) * 0.12);
     drawArm(1, -0.18 - Math.sin(walkPhase) * 0.12);
@@ -401,14 +423,30 @@ export function drawChibiCharacter(
   }
 
   // Blush cheeks
-  ctx.fillStyle = 'rgba(232, 130, 125, 0.42)';
-  ctx.beginPath();
-  ctx.ellipse(-19, 10, 6.5, 3.8, 0, 0, Math.PI * 2);
-  ctx.ellipse(19, 10, 6.5, 3.8, 0, 0, Math.PI * 2);
-  ctx.fill();
+  if (expression === 'shy') {
+    ctx.fillStyle = 'rgba(235, 108, 120, 0.68)';
+    ctx.beginPath();
+    ctx.ellipse(-19, 10, 8, 4.6, 0, 0, Math.PI * 2);
+    ctx.ellipse(19, 10, 8, 4.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(210, 82, 96, 0.72)';
+    ctx.lineWidth = 1.6;
+    [-22, -18, -14, 15, 19, 23].forEach((bx) => {
+      ctx.beginPath();
+      ctx.moveTo(bx - 1.2, 12.2);
+      ctx.lineTo(bx + 1.2, 8);
+      ctx.stroke();
+    });
+  } else {
+    ctx.fillStyle = 'rgba(232, 130, 125, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(-19, 10, 6.5, 3.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(19, 10, 6.5, 3.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Eyes
-  const drawEye = (cx: number, isClosed: boolean) => {
+  const drawEye = (cx: number, isClosed: boolean, shiftX = 0, shiftY = 0) => {
     if (isClosed) {
       ctx.strokeStyle = '#332016';
       ctx.lineWidth = 3;
@@ -418,11 +456,11 @@ export function drawChibiCharacter(
     } else {
       ctx.fillStyle = '#2d1c13';
       ctx.beginPath();
-      ctx.ellipse(cx, 2, 4.2, 5.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + shiftX, 2 + shiftY, 4.2, 5.2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(cx - 1.3, 0, 1.8, 0, Math.PI * 2);
+      ctx.arc(cx + shiftX - 1.3, shiftY, 1.8, 0, Math.PI * 2);
       ctx.fill();
     }
   };
@@ -436,6 +474,9 @@ export function drawChibiCharacter(
   } else if (expression === 'wink') {
     drawEye(-13, false);
     drawEye(13, true);
+  } else if (expression === 'shy') {
+    drawEye(-13, false, 1.5, 1.2);
+    drawEye(13, false, 1.5, 1.2);
   } else {
     drawEye(-13, false);
     drawEye(13, false);
@@ -444,16 +485,47 @@ export function drawChibiCharacter(
   // Mouth
   ctx.strokeStyle = '#6b3828';
   ctx.lineWidth = 2.6;
-  ctx.beginPath();
   if (expression === 'happy') {
-    ctx.arc(0, 11, 6, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.fillStyle = '#8b4134';
+    ctx.beginPath();
+    ctx.arc(0, 10.5, 6.2, 0.05 * Math.PI, 0.95 * Math.PI);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#e58888';
+    ctx.beginPath();
+    ctx.ellipse(0, 14.2, 3.3, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
   } else if (expression === 'shy') {
-    ctx.moveTo(-4, 14);
-    ctx.quadraticCurveTo(0, 17, 4, 14);
+    ctx.beginPath();
+    ctx.moveTo(-4.5, 14.5);
+    ctx.quadraticCurveTo(-2.2, 12.2, 0, 14.5);
+    ctx.quadraticCurveTo(2.2, 16.5, 4.5, 14.2);
+    ctx.stroke();
   } else {
+    ctx.beginPath();
     ctx.arc(0, 10, 5.5, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
   }
-  ctx.stroke();
+
+  // Heart pose overlay drawn after head/hijab so hijab drape never clips the heart
+  if (pose === 'heart') {
+    ctx.fillStyle = '#e05a65';
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(0, 82);
+    ctx.bezierCurveTo(-14, 71, -18, 53, 0, 62);
+    ctx.bezierCurveTo(18, 53, 14, 71, 0, 82);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Tiny glossy highlight
+    ctx.fillStyle = 'rgba(255, 224, 228, 0.65)';
+    ctx.beginPath();
+    ctx.ellipse(-5.5, 64, 2.4, 1.5, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   ctx.restore();
 }

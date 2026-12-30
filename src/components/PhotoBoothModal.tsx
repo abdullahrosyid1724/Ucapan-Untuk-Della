@@ -409,10 +409,10 @@ function paintBoothShot(
     if (cA) {
       drawChibiCharacter(cA, 220, 280, {
         isMale: true,
-        expression: expr === 'wink' ? 'happy' : expr,
-        pose: pose === 'heart' ? 'stand' : 'wave',
+        expression: expr,
+        pose,
       });
-      ctx.drawImage(tmpA, w * 0.08, h - 245, 195, 248);
+      ctx.drawImage(tmpA, w * 0.04, h - 240, 190, 242);
     }
     const tmpB = document.createElement('canvas');
     tmpB.width = 220;
@@ -425,7 +425,7 @@ function paintBoothShot(
         expression: expr,
         pose,
       });
-      ctx.drawImage(tmpB, w * 0.42, h - 245, 195, 248);
+      ctx.drawImage(tmpB, w * 0.44, h - 240, 190, 242);
     }
   } else {
     const tmp = document.createElement('canvas');

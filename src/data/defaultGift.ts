@@ -62,23 +62,29 @@ export const DEFAULT_GIFT_CONFIG: GiftConfig = {
   tracks: [
     {
       id: 'track-1',
-      title: 'Lagu Senja untuk Della',
-      artist: 'Kotak Musik · Rosyid',
-      durationSec: 120,
+      title: 'Love Scenario',
+      artist: 'iKON',
+      durationSec: 210,
+      audioUrl:
+        'https://github.com/abdullahrosyid1724/kumpulan-mp3/raw/refs/heads/main/iKON_-_%E2%80%98%EC%82%AC%EB%9E%91%EC%9D%84_%ED%96%88%EB%8B%A4(LOVE_SCENARIO)%E2%80%99_M_V.mp3',
       builtInMelody: 'senja_lullaby',
     },
     {
       id: 'track-2',
-      title: 'Kecil Tapi Berarti',
-      artist: 'Melodi Akustik Lembut',
-      durationSec: 108,
+      title: "I'm OK",
+      artist: 'iKON',
+      durationSec: 216,
+      audioUrl:
+        "https://github.com/abdullahrosyid1724/kumpulan-mp3/raw/refs/heads/main/iKON_-_'I'M_OK'_M_V.mp3",
       builtInMelody: 'kotak_musik',
     },
     {
       id: 'track-3',
-      title: 'Sore di Beranda',
-      artist: 'Lo-fi Senja Hangat',
-      durationSec: 132,
+      title: 'Best Friend',
+      artist: 'iKON',
+      durationSec: 230,
+      audioUrl:
+        "https://github.com/abdullahrosyid1724/kumpulan-mp3/raw/refs/heads/main/iKON_-_'BEST_FRIEND'_FMV.mp3",
       builtInMelody: 'hujan_hangat',
     },
   ],

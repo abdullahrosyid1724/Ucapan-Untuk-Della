@@ -12,6 +12,7 @@ import {
   Home,
   Trees,
   X,
+  Hand,
 } from 'lucide-react';
 import type {
   GiftConfig,
@@ -57,9 +58,21 @@ export default function App() {
   const [volume, setVolume] = useState(0.45);
   const [toast, setToast] = useState<string | null>(null);
   const [dismissedStep, setDismissedStep] = useState<number | null>(null);
+  const [isTouchPrimary, setIsTouchPrimary] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(pointer: coarse)').matches;
+  });
 
   const virtualMoveRef = useRef<VirtualMoveRef>({ x: 0, z: 0 });
   const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(pointer: coarse)');
+    const onChange = (e: MediaQueryListEvent) => setIsTouchPrimary(e.matches);
+    setIsTouchPrimary(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     document.body.dataset.state = !unlocked ? 'title' : modal ? 'paused' : 'playing';
@@ -347,10 +360,14 @@ export default function App() {
           </div>
         </div>
 
-        {/* Bottom Area: Control Hint & Mobile Touch Pad */}
+        {/* Bottom Area: Control Hint & Mobile/Tablet Touch Controls */}
         <div className="flex items-end justify-between gap-4">
-          {/* Mobile D-Pad */}
-          <div className="pointer-events-auto md:hidden grid grid-cols-3 gap-1 w-28">
+          {/* Touch D-Pad (shown on narrow screens and touch tablets including landscape) */}
+          <div
+            className={`pointer-events-auto ${
+              isTouchPrimary ? 'grid' : 'grid md:hidden'
+            } grid-cols-3 gap-1 sm:gap-1.5 [@media(max-height:560px)]:gap-1 w-28 sm:w-36 [@media(max-height:560px)]:w-28`}
+          >
             <div />
             <button
               type="button"
@@ -358,9 +375,10 @@ export default function App() {
               onPointerDown={() => (virtualMoveRef.current = { x: 0, z: -1 })}
               onPointerUp={() => (virtualMoveRef.current = { x: 0, z: 0 })}
               onPointerLeave={() => (virtualMoveRef.current = { x: 0, z: 0 })}
-              className="hud-surface p-2 rounded-lg flex items-center justify-center active:bg-[#d97706]"
+              onPointerCancel={() => (virtualMoveRef.current = { x: 0, z: 0 })}
+              className="hud-surface touch-none select-none p-2 sm:p-3 [@media(max-height:560px)]:p-2 rounded-lg flex items-center justify-center active:bg-[#d97706] cursor-pointer"
             >
-              <ArrowUp className="w-4 h-4" />
+              <ArrowUp className="w-4 h-4 sm:w-5 sm:h-5 [@media(max-height:560px)]:w-4 [@media(max-height:560px)]:h-4" />
             </button>
             <div />
             <button
@@ -369,9 +387,10 @@ export default function App() {
               onPointerDown={() => (virtualMoveRef.current = { x: -1, z: 0 })}
               onPointerUp={() => (virtualMoveRef.current = { x: 0, z: 0 })}
               onPointerLeave={() => (virtualMoveRef.current = { x: 0, z: 0 })}
-              className="hud-surface p-2 rounded-lg flex items-center justify-center active:bg-[#d97706]"
+              onPointerCancel={() => (virtualMoveRef.current = { x: 0, z: 0 })}
+              className="hud-surface touch-none select-none p-2 sm:p-3 [@media(max-height:560px)]:p-2 rounded-lg flex items-center justify-center active:bg-[#d97706] cursor-pointer"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 [@media(max-height:560px)]:w-4 [@media(max-height:560px)]:h-4" />
             </button>
             <button
               type="button"
@@ -379,9 +398,10 @@ export default function App() {
               onPointerDown={() => (virtualMoveRef.current = { x: 0, z: 1 })}
               onPointerUp={() => (virtualMoveRef.current = { x: 0, z: 0 })}
               onPointerLeave={() => (virtualMoveRef.current = { x: 0, z: 0 })}
-              className="hud-surface p-2 rounded-lg flex items-center justify-center active:bg-[#d97706]"
+              onPointerCancel={() => (virtualMoveRef.current = { x: 0, z: 0 })}
+              className="hud-surface touch-none select-none p-2 sm:p-3 [@media(max-height:560px)]:p-2 rounded-lg flex items-center justify-center active:bg-[#d97706] cursor-pointer"
             >
-              <ArrowDown className="w-4 h-4" />
+              <ArrowDown className="w-4 h-4 sm:w-5 sm:h-5 [@media(max-height:560px)]:w-4 [@media(max-height:560px)]:h-4" />
             </button>
             <button
               type="button"
@@ -389,15 +409,50 @@ export default function App() {
               onPointerDown={() => (virtualMoveRef.current = { x: 1, z: 0 })}
               onPointerUp={() => (virtualMoveRef.current = { x: 0, z: 0 })}
               onPointerLeave={() => (virtualMoveRef.current = { x: 0, z: 0 })}
-              className="hud-surface p-2 rounded-lg flex items-center justify-center active:bg-[#d97706]"
+              onPointerCancel={() => (virtualMoveRef.current = { x: 0, z: 0 })}
+              className="hud-surface touch-none select-none p-2 sm:p-3 [@media(max-height:560px)]:p-2 rounded-lg flex items-center justify-center active:bg-[#d97706] cursor-pointer"
             >
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 [@media(max-height:560px)]:w-4 [@media(max-height:560px)]:h-4" />
             </button>
           </div>
 
-          <p className="hidden md:block mx-auto text-xs font-medium text-[#fff6e5] drop-shadow-[0_1px_4px_rgba(15,8,14,0.95)]">
+          <p
+            className={`${
+              isTouchPrimary ? 'hidden' : 'hidden md:block'
+            } mx-auto text-xs font-medium text-[#fff6e5] drop-shadow-[0_1px_4px_rgba(15,8,14,0.95)]`}
+          >
             WASD / Panah Jalan · Klik Objek atau Tanah · E Interaksi
           </p>
+
+          {/* Touch Interaction Button (bottom-right on mobile and touch tablets) */}
+          <button
+            type="button"
+            disabled={!hint || !hint.visible}
+            onClick={() => {
+              if (hint && hint.visible) handleInteract(hint.id);
+            }}
+            aria-label={hint && hint.visible ? `Interaksi dengan ${hint.label}` : 'Tombol interaksi'}
+            className={`pointer-events-auto ${
+              isTouchPrimary ? 'flex' : 'flex md:hidden'
+            } flex-col items-center justify-center gap-0.5 rounded-2xl touch-none select-none px-3.5 py-2.5 sm:px-5 sm:py-3.5 [@media(max-height:560px)]:px-3 [@media(max-height:560px)]:py-2 min-w-[82px] sm:min-w-[104px] [@media(max-height:560px)]:min-w-[78px] max-w-[140px] text-center transition ${
+              hint && hint.visible
+                ? 'pixel-btn bg-[#d97706] hover:bg-[#e5840d] active:bg-[#b45309] text-white cursor-pointer'
+                : 'hud-surface text-[#e0c8ab]/75 opacity-65 cursor-default'
+            }`}
+          >
+            <Hand
+              className="w-5 h-5 sm:w-6 sm:h-6 [@media(max-height:560px)]:w-4 [@media(max-height:560px)]:h-4"
+              aria-hidden="true"
+            />
+            <span className="text-[11px] sm:text-xs font-semibold leading-tight">
+              Interaksi
+            </span>
+            {hint && hint.visible && (
+              <span className="text-[10px] text-[#fff4d6] leading-tight truncate max-w-full">
+                {hint.label}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 
